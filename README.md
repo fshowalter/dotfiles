@@ -25,26 +25,19 @@ If checkout says files would be overwritten, move them aside and run it again.
 
 Then open a new terminal to load the new config.
 
-## 4. Node
-
-```shell
-fnm install <version>
-fnm default <version>
-```
-
-## 5. Fonts and terminal theme
+## 4. Fonts and terminal theme
 
 ```shell
 cp ~/.fonts/*.ttf ~/Library/Fonts/
 open ~/.terminal-theme/SolarizedDark-patched.terminal
 ```
 
-## 6. macOS settings
+## 5. macOS settings
 
 ```shell
 ~/.macos
 ```
 
-## 7. Claude
+## 6. Claude
 
 https://code.claude.com/docs/en/setup
