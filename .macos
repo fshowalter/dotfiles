@@ -1,11 +1,10 @@
-
 #!/usr/bin/env bash
 
 # ~/.macos — https://mths.be/macos
 
-# Close any open System Preferences panes, to prevent them from overriding
+# Close any open System Settings panes, to prevent them from overriding
 # settings we’re about to change
-osascript -e 'tell application "System Preferences" to quit'
+osascript -e 'tell application "System Settings" to quit'
 
 # Ask for the administrator password upfront
 sudo -v
@@ -49,7 +48,7 @@ defaults write com.apple.finder ShowStatusBar -bool true
 # Finder: show path bar
 defaults write com.apple.finder ShowPathbar -bool true
 
-# Display full POSIX path as Finder window title
+# Don't display full POSIX path as Finder window title
 defaults write com.apple.finder _FXShowPosixPathInTitle -bool false
 
 # Keep folders on top when sorting by name
@@ -68,3 +67,6 @@ defaults write com.apple.finder ShowRecentTags -bool false
 
 # Hide favorite tags in finder menus
 defaults write com.apple.finder FavoriteTagNames -array ""
+
+# Restart Finder so the changes above take effect
+killall Finder

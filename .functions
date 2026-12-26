@@ -7,8 +7,8 @@ function upaudio2b2() {
 
 # Upload a given path to the 'video/downloads' folder in B2.
 function upvideo2b2() {
-  for file in $1/**/*; do \
-    b2v3 file upload fcs-archive "$file" "video/downloads/${file#./}";
+  for file in $1/**/*(.); do
+    b2v4 file upload fcs-archive "$file" "video/downloads/${file#./}"
   done
 }
 
@@ -23,15 +23,13 @@ function flac2mp3() {
 
 # Open a PR on Github for the current branch and set it to auto-merge.
 function pr() {
-  gh pr create --fill;
-  gh pr merge --squash --auto --delete-branch;
+  gh pr create --fill && gh pr merge --squash --auto --delete-branch
 }
 
 # Convert all wav files in the current director to flac.
 function wav2flac() {
-  for file in (*).wav; do \
-    flac --best "$file"; \
-    rm "${file:r}.wav"
+  for file in (*).wav; do
+    flac --best "$file" && rm "$file"
   done
 }
 
@@ -47,7 +45,29 @@ function wgfile() {
 
 # let claude create a nice commit message.
 function gcauto() {
-  git commit -m "$(claude -p "Look at the staged git changes and create a summarizing git commit title. Only respond with the title and no affirmation.")"
+  local title rc
+
+  git rev-parse --is-inside-work-tree > /dev/null || return 1
+
+  if git diff --cached --quiet; then
+    echo "gcauto: nothing staged." >&2
+    return 1
+  fi
+
+  # claude prints errors (expired login, bad key, etc.) to stdout, so the exit
+  # code is the only way to tell an error from a title. Keep `local` on its own
+  # line above: `local title=$(...)` would hide that exit code.
+  title="$(git diff --cached --stat --patch | claude -p --tools "" --no-session-persistence \
+    "Write a git commit title summarizing this staged diff. Respond with only the title, on one line.")"
+  rc=$?
+
+  if (( rc != 0 )) || [[ -z "$title" ]]; then
+    echo "gcauto: claude failed, nothing committed: ${title:-no output}" >&2
+    claude auth status > /dev/null 2>&1 || echo "gcauto: run 'claude auth login' and try again." >&2
+    return 1
+  fi
+
+  git commit -m "$title"
 }
 
 # Walk the local branches that no longer exist on the remote and offer to delete
